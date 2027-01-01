@@ -11,15 +11,15 @@ on:
       start_date:
         description: "Start date (YYYY-MM-DD)"
         required: true
-        default: "2016-11-07"
+        default: "2026-12-31"
       end_date:
         description: "End date (exclusive, YYYY-MM-DD)"
         required: true
-        default: "2026-11-08"
+        default: "2027-01-01"
 jobs:
   download:
     runs-on: ubuntu-latest
-    timeout-minutes: 360
+    timeout-minutes: 60
     steps:
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -33,13 +33,15 @@ jobs:
             -from "${{ inputs.start_date }}" \
             -to "${{ inputs.end_date }}" \
             -t "${{ inputs.timeframe }}" \
-            -f csv \
+            -f csv -v \
+            --retries 3 \
+            --batch-pause 2000 \
             -dir gold-data
       - name: Rename and package dataset
         run: |
           ls -lh gold-data
           cd gold-data
-          zip -9 gold-xauusd-${{ inputs.timeframe }}-10y.zip *.csv
+          zip -9 gold-xauusd-${{ inputs.timeframe }}-${{ inputs.start_date }}.zip *.csv
       - name: Upload Gold CSV dataset
         uses: actions/upload-artifact@v4
         with:
